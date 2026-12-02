@@ -71,7 +71,19 @@ MT6635 ── HIDL 2.1 (hwbinder) ──> gnssmeas  (C, libgbinder)
 - `python3-gi`, `python3-dbus`, GTK 4 + libadwaita.
 - Optional: `rtklib` (`rtkrcv`, `rnx2rtkp`) — `apt install rtklib`.
 
-## Build and install
+## Install
+
+From the release page (recommended):
+
+```sh
+sudo dpkg -i furiphone-gnss-rtk_1.0.0_arm64.deb
+sudo apt-get -f install     # pulls missing runtime dependencies
+```
+
+The package installs the HIDL client, the daemon and the app, enables
+`gnssrtk.service` and whitelists `gnssrtk` in GeoClue.
+
+From source:
 
 ```sh
 sudo ./install.sh
