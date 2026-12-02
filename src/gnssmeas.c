@@ -1,10 +1,10 @@
-/* gnssmeas.c - emisor continuo de medidas GNSS en NDJSON (HAL MTK, HIDL 2.1)
+/* gnssmeas.c - continuous GNSS measurement stream in NDJSON (MTK HAL, HIDL 2.1)
  *
- * Salida (stdout), una línea por época:
+ * Output (stdout), one line per epoch:
  *   {"type":"ready"}
  *   {"type":"meas","epoch":N,"clock":{...},"sv":[{...},...]}
  *
- * Uso: gnssmeas [-i segundos]   (por defecto infinito)
+ * Usage: gnssmeas [-i seconds]   (infinite by default)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +14,7 @@
 #include <gbinder.h>
 
 #define M_SIZE 224
-#define C_OFF 16            /* inicio de GnssClock dentro del buffer 1 */
+#define C_OFF 16            /* start of GnssClock inside buffer 1 */
 
 static volatile int g_run = 1;
 static guint32 g_epoch = 0;

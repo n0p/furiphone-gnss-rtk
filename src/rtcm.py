@@ -1,12 +1,12 @@
-"""Codificador RTCM 3.3 mínimo: MSM4 para GPS (1074) y Galileo (1094).
+"""Minimal RTCM 3.3 encoder: MSM4 for GPS (1074) and Galileo (1094).
 
-Suficiente para alimentar a RTKLIB (rtkrcv) con las observables del rover.
+Enough to feed RTKLIB (rtkrcv) with the rover observables.
 """
 import math
 
 C_LIGHT = 299792458.0
 
-# máscaras de señal MSM4
+# MSM4 signal masks
 GPS_SIGNALS = ["1C", "2W", "5Q"]      # L1 C/A, L2, L5
 GAL_SIGNALS = ["1C", "7Q", "8Q"]      # E1, E5b, E5a
 
@@ -86,8 +86,8 @@ def _band_gal(freq):
 
 
 def msm4(msg_num, epoch_ms, sats, signals, band_of, ref_id=0):
-    """sats: lista de dicts {id, freq, pr, cp, lock, half, cnr} (pr en m, cp en ciclos)."""
-    # agrupar por satélite
+    """sats: list of dicts {id, freq, pr, cp, lock, half, cnr} (pr in m, cp in cycles)."""
+    # group by satellite
     per_sat = {}
     for s in sats:
         band = band_of(s["freq"])
@@ -126,22 +126,22 @@ def msm4(msg_num, epoch_ms, sats, signals, band_of, ref_id=0):
     w.u(sig_mask, 32)
     w.u(cell_mask, nsat * nsig)
 
-    # datos de satélite (MSM4: sólo rango aproximado)
+    # satellite data (MSM4: rough range only)
     rough = []
     for sv in ids:
-        # usar la primera señal disponible para el rango
+        # use the first available signal for the range
         any_sig = next(iter(per_sat[sv].values()))
         pr = any_sig["pr"]
         r = int(pr / C_LIGHT * 1000.0) & 0xFF
         rough.append(r)
         w.u(r, 8)
 
-    # datos de señal
+    # signal data
     stride = nsat * nsig
     for (i, j, s) in cells:
         pr = s["pr"]
         cp = s.get("cp") or 0.0
-        # MSM4: PR fina 15 bits (1 ms), fase 22 bits (1/1024 ciclo), lock 4 bits
+        # MSM4: fine PR 15 bits (1 ms), phase 22 bits (1/1024 cycle), lock 4 bits
         fine_pr = pr - rough[i] * C_LIGHT / 1000.0
         w.u(int(round(fine_pr / (C_LIGHT / 1000.0) * (1 << 15))), 15)
         frac = cp - math.floor(cp / 1024.0) * 1024.0
@@ -153,7 +153,7 @@ def msm4(msg_num, epoch_ms, sats, signals, band_of, ref_id=0):
 
 
 def encode_epoch(meas, epoch_ms, ref_id=1):
-    """meas: lista de medidas del HAL. Devuelve lista de tramas RTCM."""
+    """meas: HAL measurement list. Returns a list of RTCM frames."""
     out = []
     gps = []
     gal = []
@@ -190,7 +190,7 @@ def encode_epoch(meas, epoch_ms, ref_id=1):
 
 
 if __name__ == "__main__":
-    # prueba rápida de estructura
+    # quick structure test
     m = [{"id": 12, "sys": 0, "freq": 1575420032, "pr_m": 21000000.0,
           "cp": 110000000.5, "lock": 3, "cnr": 40}]
     for f in encode_epoch(m, 123456789):

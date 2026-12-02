@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""gnssd - daemon de posicionamiento GNSS/RTK para FuriPhone.
+"""gnssd - GNSS/RTK positioning daemon for the FuriPhone.
 
-Dueño del HAL (medidas crudas), de los servicios de red (NMEA, gpsd), del
-logging (raw/RINEX/CSV/NMEA) y del solver RTK (rtkrcv).
+Owns the HAL (raw measurements), the network services (NMEA, gpsd), the
+logging (raw/RINEX/CSV/NMEA) and the RTK solver (rtkrcv).
 
-Socket de control: /run/gnssrtk.sock (NDJSON).
-Ejecutar como root:  sudo python3 gnssd.py
+Control socket: /run/gnssrtk.sock (NDJSON).
+Run as root:  sudo python3 gnssd.py
 """
 import json
 import math
@@ -74,7 +74,7 @@ def save_config(cfg):
     os.replace(tmp, CONFIG)
 
 
-# ---------------------------------------------------------------- estado
+# ---------------------------------------------------------------- state
 class State:
     def __init__(self):
         self.lock = threading.Lock()
@@ -125,7 +125,7 @@ class State:
 ST = State()
 
 
-# ---------------------------------------------------------------- medidas
+# ----------------------------------------------------------- measurements
 def meas_reader():
     while True:
         if not ST.gps_running:
@@ -138,7 +138,7 @@ def meas_reader():
             )
         except Exception as e:
             with ST.lock:
-                ST.gps_error = f"no puedo lanzar gnssmeas: {e}"
+                ST.gps_error = f"cannot launch gnssmeas: {e}"
                 ST.gps_running = False
             time.sleep(1)
             continue
@@ -404,7 +404,7 @@ class ThreadedTCP(socketserver.ThreadingTCPServer):
     daemon_threads = True
 
 
-# ---------------------------------------------------------------- logging
+# --------------------------------------------------------------- logging
 class Logger:
     def __init__(self):
         self.active = False
@@ -550,9 +550,9 @@ def fix_ticker():
         LOGGER.on_fix()
 
 
-# ---------------------------------------------------------------- RTCM / RTK
+# ------------------------------------------------------------- RTCM / RTK
 class RtcmBridge:
-    """Servidor TCP con el stream RTCM del rover y gestión de rtkrcv."""
+    """TCP server with the rover RTCM stream and rtkrcv management."""
 
     def __init__(self):
         self.clients = []
@@ -722,7 +722,7 @@ class RtcmBridge:
 RTCM_BRIDGE = RtcmBridge()
 
 
-# ---------------------------------------------------------------- control
+# --------------------------------------------------------------- control
 def handle_cmd(req):
     cmd = req.get("cmd")
     if cmd == "status":
@@ -795,7 +795,7 @@ class CtlServer(socketserver.ThreadingUnixStreamServer):
 
 def main():
     if os.geteuid() != 0:
-        print("hay que ejecutar como root (acceso a /dev/hwbinder)", file=sys.stderr)
+        print("must run as root (access to /dev/hwbinder)", file=sys.stderr)
         return 1
     if os.path.exists(SOCK):
         os.unlink(SOCK)
@@ -816,7 +816,7 @@ def main():
 
     srv = CtlServer(SOCK, CtlHandler)
     os.chmod(SOCK, 0o666)
-    print(f"gnssd listo ({SOCK})", flush=True)
+    print(f"gnssd ready ({SOCK})", flush=True)
     try:
         srv.serve_forever()
     finally:

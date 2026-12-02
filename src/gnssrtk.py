@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gnssrtk - app gráfica de configuración GNSS/RTK para FuriPhone."""
+"""gnssrtk - GNSS/RTK configuration app for the FuriPhone."""
 import json
 import os
 import socket
@@ -99,10 +99,10 @@ class Window(Adw.ApplicationWindow):
         self.poller.start()
         self._updating = False
 
-        # ---- estado común (arriba)
+        # ---- shared status (top)
         head = Adw.HeaderBar()
         self.gps_pill, self.gps_lbl, self.gps_dot = status_pill("GPS")
-        self.fix_lbl = Gtk.Label(label="sin fix")
+        self.fix_lbl = Gtk.Label(label="no fix")
         self.fix_lbl.add_css_class("dim")
         self.sat_lbl = Gtk.Label(label="0 sats")
         self.sat_lbl.add_css_class("dim")
@@ -132,11 +132,11 @@ class Window(Adw.ApplicationWindow):
         tv.set_content(body)
         self.set_content(tv)
 
-        self.stack.add_titled(self.page_main(), "main", "Inicio")
+        self.stack.add_titled(self.page_main(), "main", "Home")
         self.stack.add_titled(self.page_log(), "log", "Log")
         self.stack.add_titled(self.page_sats(), "sats", "Sats")
         self.stack.add_titled(self.page_rtk(), "rtk", "RTK")
-        self.stack.add_titled(self.page_conf(), "conf", "Conf")
+        self.stack.add_titled(self.page_conf(), "conf", "Config")
 
         tab = os.environ.get("GNSSRTK_TAB", "main")
         if tab:
@@ -189,21 +189,21 @@ class Window(Adw.ApplicationWindow):
         sc.set_child(clamp)
         return sc
 
-    # ---------------------------------------------------------- principal
+    # ---------------------------------------------------------------- main
     def page_main(self):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         v.set_valign(Gtk.Align.START)
-        c = self.card("Receptor")
+        c = self.card("Receiver")
         self.gps_switch = Gtk.Switch()
         self.gps_switch.connect("notify::active", self.on_gps_toggle)
-        c.append(self.row("GNSS encendido", self.gps_switch,
-                          "Arranca el motor MTK y las medidas crudas"))
-        self.state_lbl = Gtk.Label(label="detenido", xalign=0)
+        c.append(self.row("GNSS on", self.gps_switch,
+                          "Starts the MTK engine and raw measurements"))
+        self.state_lbl = Gtk.Label(label="stopped", xalign=0)
         self.state_lbl.add_css_class("dim")
         c.append(self.state_lbl)
         v.append(c)
 
-        f = self.card("Posición")
+        f = self.card("Position")
         self.pos_lbl = Gtk.Label(label="—")
         self.pos_lbl.add_css_class("big")
         self.pos_lbl.add_css_class("mono")
@@ -217,8 +217,8 @@ class Window(Adw.ApplicationWindow):
         self.f_acc = Gtk.Label(label="—")
         self.f_spd = Gtk.Label(label="—")
         self.f_time = Gtk.Label(label="—")
-        for i, (k, w) in enumerate((("Altura", self.f_alt), ("Precisión", self.f_acc),
-                                    ("Velocidad", self.f_spd), ("UTC", self.f_time))):
+        for i, (k, w) in enumerate((("Altitude", self.f_alt), ("Accuracy", self.f_acc),
+                                    ("Speed", self.f_spd), ("UTC", self.f_time))):
             l = Gtk.Label(label=k, xalign=0)
             l.add_css_class("dim")
             grid.attach(l, 0, i, 1, 1)
@@ -228,7 +228,7 @@ class Window(Adw.ApplicationWindow):
         f.append(grid)
         v.append(f)
 
-        s = self.card("Servicios")
+        s = self.card("Services")
         self.svc_lbl = Gtk.Label(label="—", xalign=0)
         self.svc_lbl.add_css_class("mono")
         self.svc_lbl.set_wrap(True)
@@ -241,10 +241,10 @@ class Window(Adw.ApplicationWindow):
             return
         rpc({"cmd": "gps_start" if sw.get_active() else "gps_stop"})
 
-    # ---------------------------------------------------------- log
+    # ----------------------------------------------------------------- log
     def page_log(self):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        c = self.card("Formatos")
+        c = self.card("Formats")
         self.sw_raw = Gtk.Switch()
         self.sw_rinex = Gtk.Switch()
         self.sw_csv = Gtk.Switch()
@@ -252,17 +252,17 @@ class Window(Adw.ApplicationWindow):
         for w, k in ((self.sw_raw, "raw"), (self.sw_rinex, "rinex"),
                      (self.sw_csv, "csv"), (self.sw_nmea, "nmea")):
             w.connect("notify::active", self.on_log_opt, k)
-            c.append(self.row({"raw": "Raw (JSON por época)",
+            c.append(self.row({"raw": "Raw (JSON per epoch)",
                                "rinex": "RINEX OBS 3.04",
-                               "csv": "Posición CSV",
-                               "nmea": "Posición NMEA"}[k], w))
+                               "csv": "Position CSV",
+                               "nmea": "Position NMEA"}[k], w))
         v.append(c)
 
-        d = self.card("Carpeta de logs")
+        d = self.card("Log folder")
         self.dir_entry = Gtk.Entry()
         self.dir_entry.set_hexpand(True)
         self.dir_entry.connect("activate", self.on_dir_set)
-        btn = Gtk.Button(label="Elegir")
+        btn = Gtk.Button(label="Choose")
         btn.connect("clicked", self.on_dir_pick)
         h = Gtk.Box(spacing=6)
         h.append(self.dir_entry)
@@ -270,8 +270,8 @@ class Window(Adw.ApplicationWindow):
         d.append(h)
         v.append(d)
 
-        a = self.card("Grabación")
-        self.log_btn = Gtk.Button(label="Iniciar log")
+        a = self.card("Recording")
+        self.log_btn = Gtk.Button(label="Start log")
         self.log_btn.add_css_class("suggested-action")
         self.log_btn.connect("clicked", self.on_log_toggle)
         a.append(self.log_btn)
@@ -282,7 +282,7 @@ class Window(Adw.ApplicationWindow):
         a.append(self.log_lbl)
         v.append(a)
 
-        r = self.card("Sesiones recientes")
+        r = self.card("Recent sessions")
         self.logs_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         r.append(self.logs_box)
         v.append(r)
@@ -298,7 +298,7 @@ class Window(Adw.ApplicationWindow):
 
     def on_dir_pick(self, _b):
         dlg = Gtk.FileDialog()
-        dlg.set_title("Carpeta de logs")
+        dlg.set_title("Log folder")
 
         def done(d, res):
             try:
@@ -320,7 +320,7 @@ class Window(Adw.ApplicationWindow):
         s = self.poller.snap.get("log") or {}
         return bool(s.get("active"))
 
-    # ---------------------------------------------------------- satélites
+    # ------------------------------------------------------------ satellites
     def page_sats(self):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.sats_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -335,7 +335,7 @@ class Window(Adw.ApplicationWindow):
         while self.logs_box.get_first_child():
             self.logs_box.remove(self.logs_box.get_first_child())
         if not logs:
-            l = Gtk.Label(label="sin sesiones", xalign=0)
+            l = Gtk.Label(label="no sessions", xalign=0)
             l.add_css_class("dim")
             self.logs_box.append(l)
             return
@@ -355,7 +355,7 @@ class Window(Adw.ApplicationWindow):
         while self.sats_list.get_first_child():
             self.sats_list.remove(self.sats_list.get_first_child())
         if not sats:
-            l = Gtk.Label(label="sin medidas")
+            l = Gtk.Label(label="no measurements")
             l.add_css_class("dim")
             self.sats_list.append(l)
             return
@@ -385,14 +385,14 @@ class Window(Adw.ApplicationWindow):
             b.append(adr)
             self.sats_list.append(b)
 
-    # ---------------------------------------------------------- RTK
+    # ----------------------------------------------------------------- RTK
     def page_rtk(self):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         c = self.card("Solver")
         self.rtk_sw = Gtk.Switch()
         self.rtk_sw.connect("notify::active", self.on_rtk_toggle)
-        c.append(self.row("RTK activo", self.rtk_sw,
-                          "rtkrcv + stream RTCM del rover"))
+        c.append(self.row("RTK enabled", self.rtk_sw,
+                          "rtkrcv + rover RTCM stream"))
         self.solver_lbl = Gtk.Label(label="", xalign=0)
         self.solver_lbl.add_css_class("dim")
         self.solver_lbl.add_css_class("caption")
@@ -401,9 +401,9 @@ class Window(Adw.ApplicationWindow):
 
         n = self.card("NTRIP")
         self.ntrip = {}
-        for key, label, pw in (("host", "Servidor", False), ("port", "Puerto", False),
-                               ("mount", "Mountpoint", False), ("user", "Usuario", False),
-                               ("pass", "Contraseña", True)):
+        for key, label, pw in (("host", "Server", False), ("port", "Port", False),
+                               ("mount", "Mountpoint", False), ("user", "Username", False),
+                               ("pass", "Password", True)):
             e = Gtk.Entry()
             e.set_placeholder_text(label)
             if pw:
@@ -411,13 +411,13 @@ class Window(Adw.ApplicationWindow):
             e.connect("activate", self.on_ntrip_set, key)
             self.ntrip[key] = e
             n.append(self.row(label, e))
-        b = Gtk.Button(label="Guardar NTRIP")
+        b = Gtk.Button(label="Save NTRIP")
         b.connect("clicked", lambda _b: [self.on_ntrip_set(e, k) for k, e in self.ntrip.items()])
         n.append(b)
         v.append(n)
 
-        s = self.card("Estado RTK")
-        self.rtk_lbl = Gtk.Label(label="detenido", xalign=0)
+        s = self.card("RTK status")
+        self.rtk_lbl = Gtk.Label(label="stopped", xalign=0)
         self.rtk_lbl.add_css_class("mono")
         self.rtk_lbl.set_wrap(True)
         s.append(self.rtk_lbl)
@@ -442,10 +442,10 @@ class Window(Adw.ApplicationWindow):
         rpc({"cmd": "config_set", "config": {"rtk": {"ntrip": cfg}}})
         return False
 
-    # ---------------------------------------------------------- config
+    # -------------------------------------------------------------- config
     def page_conf(self):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        c = self.card("Servicios de red")
+        c = self.card("Network services")
         self.sw_nmea = Gtk.Switch()
         self.sw_gpsd = Gtk.Switch()
         self.port_nmea = Gtk.Entry()
@@ -455,26 +455,26 @@ class Window(Adw.ApplicationWindow):
         for w, k in ((self.sw_nmea, "nmea_enabled"), (self.sw_gpsd, "gpsd_enabled")):
             w.connect("notify::active", lambda s, _p, kk=k: rpc(
                 {"cmd": "config_set", "config": {"net": {kk: s.get_active()}}}))
-        c.append(self.row("Servidor NMEA", self.sw_nmea, "TCP con $GPGGA/$GPRMC"))
-        c.append(self.row("Puerto NMEA", self.port_nmea))
-        c.append(self.row("Servidor gpsd", self.sw_gpsd, "protocolo JSON en TCP"))
-        c.append(self.row("Puerto gpsd", self.port_gpsd))
-        b = Gtk.Button(label="Aplicar puertos")
+        c.append(self.row("NMEA server", self.sw_nmea, "TCP with $GPGGA/$GPRMC"))
+        c.append(self.row("NMEA port", self.port_nmea))
+        c.append(self.row("gpsd server", self.sw_gpsd, "JSON protocol over TCP"))
+        c.append(self.row("gpsd port", self.port_gpsd))
+        b = Gtk.Button(label="Apply ports")
         b.connect("clicked", self.on_ports)
         c.append(b)
         v.append(c)
 
-        g = self.card("Motor GNSS")
+        g = self.card("GNSS engine")
         self.sw_full = Gtk.Switch()
         self.sw_full.connect("notify::active", lambda s, _p: rpc(
             {"cmd": "config_set", "config": {"gps": {"full_tracking": s.get_active()}}}))
         g.append(self.row("Full tracking", self.sw_full,
-                          "Sin duty cycling (mejor fase de portadora)"))
+                          "No duty cycling (better carrier phase)"))
         v.append(g)
 
-        a = self.card("Acerca de")
+        a = self.card("About")
         l = Gtk.Label(xalign=0, wrap=True)
-        l.set_text("gnssrtk 1.0 · medidas HIDL 2.1 del MT6635 · RTKLIB 2.4.3\n"
+        l.set_text("gnssrtk 1.0 · MT6635 HIDL 2.1 measurements · RTKLIB 2.4.3\n"
                    "Daemon: /usr/local/bin/gnssd.py · socket /run/gnssrtk.sock")
         l.add_css_class("dim")
         a.append(l)
@@ -489,13 +489,13 @@ class Window(Adw.ApplicationWindow):
             return
         rpc({"cmd": "config_set", "config": {"net": {"nmea_port": n, "gpsd_port": g}}})
 
-    # ---------------------------------------------------------- refresh
+    # ------------------------------------------------------------- refresh
     def refresh(self):
         if not self.poller.online:
             self.gps_dot.remove_css_class("dot-on")
             self.gps_dot.add_css_class("dot-off")
             self.gps_lbl.set_text("daemon?")
-            self.fix_lbl.set_text("sin conexión")
+            self.fix_lbl.set_text("no connection")
             return True
 
         snap = self.poller.snap
@@ -507,7 +507,7 @@ class Window(Adw.ApplicationWindow):
         net = snap.get("net", {})
         rtk = snap.get("rtk", {})
 
-        # estado común
+        # shared status
         if gps.get("running") and gps.get("ready"):
             cls, txt = "dot-on", "GPS"
         elif gps.get("running"):
@@ -521,17 +521,17 @@ class Window(Adw.ApplicationWindow):
 
         if fix:
             mode = fix.get("mode", 1)
-            self.fix_lbl.set_text({1: "sin fix", 2: "2D", 3: "3D"}.get(mode, "3D"))
+            self.fix_lbl.set_text({1: "no fix", 2: "2D", 3: "3D"}.get(mode, "3D"))
         else:
-            self.fix_lbl.set_text("sin fix")
+            self.fix_lbl.set_text("no fix")
         self.sat_lbl.set_text(f"{len(sats)} sats")
 
-        # principal
+        # main
         self._updating = True
         if self.gps_switch.get_active() != bool(gps.get("running")):
             self.gps_switch.set_active(bool(gps.get("running")))
         self.state_lbl.set_text(
-            f"épocas: {gps.get('epoch', 0)}" + (f" · {gps.get('error')}" if gps.get("error") else ""))
+            f"epochs: {gps.get('epoch', 0)}" + (f" · {gps.get('error')}" if gps.get("error") else ""))
 
         if fix:
             self.pos_lbl.set_text(f"{fix['lat']:.7f}\n{fix['lon']:.7f}")
@@ -542,11 +542,11 @@ class Window(Adw.ApplicationWindow):
             self.f_time.set_text(fix["ts"][11:19] if len(fix["ts"]) > 19 else fix["ts"])
         else:
             self.pos_lbl.set_text("—")
-            self.pos_sub.set_text("esperando fix")
+            self.pos_sub.set_text("waiting for fix")
 
         self.svc_lbl.set_text(
-            f"NMEA  :{cfg['net']['nmea_port']} ({net.get('nmea_clients', 0)} clientes)\n"
-            f"gpsd  :{cfg['net']['gpsd_port']} ({net.get('gpsd_clients', 0)} clientes)\n"
+            f"NMEA  :{cfg['net']['nmea_port']} ({net.get('nmea_clients', 0)} clients)\n"
+            f"gpsd  :{cfg['net']['gpsd_port']} ({net.get('gpsd_clients', 0)} clients)\n"
             f"RTCM  :{cfg['rtk']['port']} · RTK {'on' if rtk.get('running') else 'off'}")
 
         # log
@@ -559,13 +559,13 @@ class Window(Adw.ApplicationWindow):
         if not self.dir_entry.has_focus():
             self.dir_entry.set_text(cfg["log"]["dir"])
         active = bool(log.get("active"))
-        self.log_btn.set_label("Parar log" if active else "Iniciar log")
+        self.log_btn.set_label("Stop log" if active else "Start log")
         if active:
             self.log_lbl.set_text("\n".join(f"{k}: {v}" for k, v in log.get("files", {}).items()))
         else:
-            self.log_lbl.set_text("sin grabar")
+            self.log_lbl.set_text("not recording")
 
-        # satélites
+        # satellites
         if sats:
             self.rebuild_sats(sats)
 
@@ -582,7 +582,7 @@ class Window(Adw.ApplicationWindow):
         sol = rtk.get("solution") or {}
         self.rtk_lbl.set_text(
             f"{rtk.get('status', '—')}\n" +
-            (f"{sol.get('line', '')}" if sol else "sin solución"))
+            (f"{sol.get('line', '')}" if sol else "no solution"))
         self.solver_lbl.set_text(f"solver: {cfg['rtk']['solver']}")
 
         # config
