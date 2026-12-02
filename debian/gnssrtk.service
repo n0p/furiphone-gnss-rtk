@@ -1,0 +1,11 @@
+[Unit]
+Description=GNSS/RTK daemon (FuriPhone)
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/lib/gnssrtk/gnssd.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+Package: furiphone-gnss-rtk
+Version: 1.0.0
+Architecture: arm64
+Maintainer: n0p <n0p@users.noreply.github.com>
+Depends: python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, python3-dbus, libgbinder | libgbinder1, libglib2.0-0t64 | libglib2.0-0, libc6
+Recommends: rtklib
+Section: utils
+Priority: optional
+Homepage: https://github.com/n0p/furiphone-gnss-rtk
+Description: Raw GNSS measurements and RTK rover for the FuriPhone FLX1
+ Reads pseudorange, Doppler, carrier phase and ADR from the MediaTek
+ GNSS engine over HIDL 2.1, serves them over NMEA and gpsd-compatible TCP
+ ports, records raw/RINEX/CSV logs and drives an RTK solver (RTKLIB)
+ against an NTRIP base station.
+ .
+ Includes a GTK4/libadwaita configuration app and a root daemon managed by
+ systemd (gnssrtk.service).
