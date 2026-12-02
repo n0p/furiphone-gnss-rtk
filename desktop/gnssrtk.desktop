@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=GNSS/RTK
+Comment=GNSS receiver and RTK rover
+Exec=gnssrtk
+Icon=applications-internet
+Terminal=false
+Type=Application
+Categories=Utility;Network;
+Keywords=gnss;gps;rtk;ntrip;nmea;
